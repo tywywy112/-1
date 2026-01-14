@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Flag Match AI Game</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    text-align: center;
+    padding: 30px;
+}
+
+.game-box {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 450px;
+    margin: auto;
+}
+
+.flag {
+    font-size: 80px;
+    margin: 10px 0;
+}
+
+.choice-img {
+    width: 150px;
+    height: 90px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin: 8px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    background: #f9fafb;
+}
+
+.choice-img:hover {
+    border-color: #6366f1;
+}
+
+.info {
+    margin-top: 15px;
+    font-size: 16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-box">
+    <h2>🌍 Flag Match AI Game</h2>
+
+    <div class="flag" id="flag">🏳️</div>
+
+    <div id="choices"></div>
+
+    <div class="info">
+        ⏱ เวลา: <span id="time">15</span> วินาที  
+        <br>⭐ คะแนน: <span id="score">0</span>
+        <br>🎯 ด่าน: <span id="level">1</span>
+    </div>
+</div>
+
+<script>
+// --------------------
+// ข้อมูลประเทศ (30 ประเทศ)
+// --------------------
+const countries = [
+    // Asia
+    {flag:"🇹🇭", continent:"Asia"},
+    {flag:"🇯🇵", continent:"Asia"},
+    {flag:"🇨🇳", continent:"Asia"},
+    {flag:"🇰🇷", continent:"Asia"},
+    {flag:"🇮🇳", continent:"Asia"},
+    {flag:"🇮🇩", continent:"Asia"},
+
+    // Europe
+    {flag:"🇫🇷", continent:"Europe"},
+    {flag:"🇩🇪", continent:"Europe"},
+    {flag:"🇮🇹", continent:"Europe"},
+    {flag:"🇪🇸", continent:"Europe"},
+    {flag:"🇬🇧", continent:"Europe"},
+    {flag:"🇳🇱", continent:"Europe"},
+
+    // Africa
+    {flag:"🇪🇬", continent:"Africa"},
+    {flag:"🇳🇬", continent:"Africa"},
+    {flag:"🇰🇪", continent:"Africa"},
+    {flag:"🇿🇦", continent:"Africa"},
+    {flag:"🇲🇦", continent:"Africa"},
+
+    // North America
+    {flag:"🇺🇸", continent:"North America"},
+    {flag:"🇨🇦", continent:"North America"},
+    {flag:"🇲🇽", continent:"North America"},
+    {flag:"🇨🇺", continent:"North America"},
+
+    // South America
+    {flag:"🇧🇷", continent:"South America"},
+    {flag:"🇦🇷", continent:"South America"},
+    {flag:"🇨🇱", continent:"South America"},
+    {flag:"🇵🇪", continent:"South America"},
+
+    // Oceania
+    {flag:"🇦🇺", continent:"Oceania"},
+    {flag:"🇳🇿", continent:"Oceania"}
+];
+
+// --------------------
+// รูปแผนที่ทวีป
+// --------------------
+const continentImages = {
+    "Asia": "https://upload.wikimedia.org/wikipedia/commons/8/80/Asia_(orthographic_projection).svg",
+    "Europe": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Europe_(orthographic_projection).svg",
+    "Africa": "https://upload.wikimedia.org/wikipedia/commons/9/93/Africa_(orthographic_projection).svg",
+    "North America": "https://upload.wikimedia.org/wikipedia/commons/e/e4/North_America_(orthographic_projection).svg",
+    "South America": "https://upload.wikimedia.org/wikipedia/commons/5/5f/South_America_(orthographic_projection).svg",
+    "Oceania": "https://upload.wikimedia.org/wikipedia/commons/7/70/Oceania_(orthographic_projection).svg"
+};
+
+let score = 0;
+let level = 1;
+let timeLeft = 15;
+let timer = null;
+let current;
+
+// --------------------
+// เริ่มรอบใหม่
+// --------------------
+function startRound() {
+    clearInterval(timer);
+
+    timeLeft = 15;
+    document.getElementById("time").innerText = timeLeft;
+
+    current = countries[Math.floor(Math.random() * countries.length)];
+    document.getElementById("flag").innerText = current.flag;
+
+    const allContinents = Object.keys(continentImages);
+    const optionCount = Math.min(2 + level, allContinents.length);
+    const options = shuffle(allContinents).slice(0, optionCount);
+
+    const box = document.getElementById("choices");
+    box.innerHTML = "";
+
+    options.forEach(cont => {
+        const img = document.createElement("img");
+        img.src = continentImages[cont];
+        img.className = "choice-img";
+        img.title = cont;
+        img.onclick = () => checkAnswer(cont);
+        box.appendChild(img);
+    });
+
+    startTimer();
+}
+
+// --------------------
+// ตรวจคำตอบ
+// --------------------
+function checkAnswer(answer) {
+    if (answer === current.continent) {
+        score += 10;
+        if (score % 30 === 0) level++;
+    }
+    updateInfo();
+    startRound();
+}
+
+// --------------------
+// ตัวจับเวลา (ไม่ซ้อน)
+// --------------------
+function startTimer() {
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            startRound();
+        }
+    }, 1000);
+}
+
+function updateInfo() {
+    document.getElementById("score").innerText = score;
+    document.getElementById("level").innerText = level;
+}
+
+function shuffle(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+}
+
+// --------------------
+// เริ่มเกม
+// --------------------
+startRound();
+</script>
+
+</body>
+</html>
